@@ -201,6 +201,29 @@ body.wizopen{overflow:hidden}
 .wopt.on{border-color:var(--acc);background:var(--accbg)}.wobj{display:grid;gap:10px}.wopt.wbig{text-align:left;display:flex;flex-direction:column;gap:2px}.wopt.wbig span{font-weight:500;color:var(--mut);font-size:13px}
 .wact{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.btn.lnk{border-color:transparent;background:none;color:var(--mut)}
 @media (max-width:520px){.wpanel{padding:18px}.wt{font-size:21px}}
+.mmenu{display:none}
+@media (max-width:820px){
+ .tabbar{display:none!important}
+ main{padding-bottom:calc(36px + env(safe-area-inset-bottom,0px))}
+ #toast,#pendb{bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+ .mtop{position:sticky;top:0;z-index:20;flex-wrap:nowrap;gap:10px}
+ .mtop>a{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .mtop button[onclick="sair()"]{display:none}
+ .mtop .pbtn{margin:0;flex:none}
+ .mmenu{display:inline-flex;align-items:center;justify-content:center;flex:none;width:40px;height:40px;padding:0!important;border-radius:10px!important}
+ .mmenu svg,.mdx svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+ #mscrim{position:fixed;inset:0;z-index:94;background:rgba(3,6,12,.6);opacity:0;pointer-events:none;transition:opacity .2s}
+ #mdrawer{position:fixed;top:0;right:0;bottom:0;z-index:95;width:min(310px,84vw);background:var(--nav);color:var(--navink);border-left:1px solid var(--line);display:flex;flex-direction:column;gap:18px;padding:calc(18px + env(safe-area-inset-top,0px)) 14px calc(18px + env(safe-area-inset-bottom,0px));transform:translateX(102%);transition:transform .22s ease;visibility:hidden;overflow-y:auto}
+ body.mdopen #mscrim{opacity:1;pointer-events:auto}
+ body.mdopen #mdrawer{transform:none;visibility:visible}
+ body.mdopen{overflow:hidden}
+ .mdhead{display:flex;align-items:center;justify-content:space-between;padding:0 8px}.mdhead .logo{color:#fff}
+ .mdx{background:rgba(255,255,255,.08);border:0;color:#fff;width:40px;height:40px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+ #mdrawer nav a{padding:13px 12px}
+ .mdfoot{margin-top:auto;display:flex;flex-direction:column;gap:8px;border-top:1px solid rgba(255,255,255,.12);padding-top:14px}
+ .mdfoot a{color:#fff;text-decoration:none;padding:6px 8px}.mdfoot a small{display:block;color:var(--navink)}
+}
+@media (prefers-reduced-motion:reduce){#mdrawer,#mscrim{transition:none}}
 .pbtn{display:inline-flex;align-items:center;justify-content:center;width:36px;height:36px;padding:0;border-radius:10px;border:0;background:rgba(255,255,255,.08);color:#fff;cursor:pointer;margin-bottom:8px}
 .pbtn svg{width:20px!important;height:20px!important;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .mtop .pbtn{margin:0 8px 0 auto}
@@ -1576,6 +1599,37 @@ function focoFecha(){lsSet('folego:focox:'+me.id,'1');render()}
   _r2();catSync();
   if(me&&data&&!W&&!wizFeito()&&!(+data.liquido>0)&&!data.itens.length&&!document.getElementById('wiz'))wizAbre(0);
  };
+}
+
+/* ================= versão 2.8: menu do celular em gaveta, no canto direito ================= */
+const MD_ICO='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>';
+function mdOpen(){
+ const d=document.getElementById('mdrawer');if(!d)return;
+ document.body.classList.add('mdopen');d.setAttribute('aria-hidden','false');
+ const b=document.getElementById('mmenu');if(b)b.setAttribute('aria-expanded','true');
+ const f=d.querySelector('nav a');if(f)f.focus();
+}
+function mdClose(volta){
+ const d=document.getElementById('mdrawer');
+ document.body.classList.remove('mdopen');if(d)d.setAttribute('aria-hidden','true');
+ const b=document.getElementById('mmenu');if(b){b.setAttribute('aria-expanded','false');if(volta)b.focus()}
+}
+function mdInjeta(){
+ document.body.classList.remove('mdopen');
+ const ap=document.querySelector('.app'),mt=document.querySelector('.mtop'),nv=document.querySelector('aside nav');
+ if(!ap||!mt||!nv||document.getElementById('mdrawer'))return;
+ const b=document.createElement('button');b.id='mmenu';b.type='button';b.className='mmenu';b.innerHTML=MD_ICO;b.setAttribute('aria-label','Abrir menu');b.setAttribute('aria-expanded','false');b.setAttribute('aria-controls','mdrawer');b.onclick=mdOpen;
+ mt.appendChild(b);
+ ap.insertAdjacentHTML('beforeend',`<div id="mscrim" onclick="mdClose()"></div><div id="mdrawer" role="dialog" aria-modal="true" aria-label="Menu" aria-hidden="true">
+  <div class="mdhead"><div class="logo">fôlego</div><button type="button" class="mdx" aria-label="Fechar menu" onclick="mdClose(true)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <nav onclick="if(event.target.closest('a'))mdClose()">${nv.innerHTML}</nav>
+  <div class="mdfoot"><a href="#perfil" onclick="mdClose()"><b>${esc((me&&me.nome)||'')}</b><small>Perfil e conta</small></a><button type="button" class="btn" onclick="privTroca()">Esconder ou mostrar valores</button><button type="button" class="btn" onclick="sair()">Sair da conta</button></div></div>`);
+}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&document.body.classList.contains('mdopen'))mdClose(true)});
+addEventListener('resize',()=>{if(innerWidth>820)mdClose()});
+{
+ const _r3=render;
+ render=function(){_r3();mdInjeta()};
 }
 
 </script>
