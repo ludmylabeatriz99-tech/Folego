@@ -1,0 +1,26 @@
+{
+  "name": "Fôlego",
+  "short_name": "Fôlego",
+  "description": "Controle de gastos, dívidas, metas e finanças em família.",
+  "lang": "pt-BR",
+  "start_url": "app.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0f2447",
+  "theme_color": "#0f2447",
+  "icons": [
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
