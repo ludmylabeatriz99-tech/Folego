@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fôlego: controle financeiro pessoal e em família</title>
+<meta name="description" content="Registre gastos, dívidas, cartões e metas e veja quanto sobra no fim do mês. Em família, cada pessoa escolhe o que compartilha. Funciona no navegador e instala como app.">
+<meta name="theme-color" content="#0f2447">
+<meta property="og:title" content="Fôlego: saiba quanto sobra no fim do mês">
+<meta property="og:description" content="Controle financeiro pessoal e em família, com gastos, dívidas, cartões e metas. Instala como app no celular e no computador.">
+<meta property="og:type" content="website">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f6fb;--card:#fff;--ink:#0f1c33;--mut:#5b6882;--line:#dfe5f0;
+  --nav:#0f2447;--navink:#b9c7e4;--acc:#2457d6;--onacc:#fff;--accbg:#e5ecfc;
+  --pos:#138a5b;--posbg:#e1f4ec;--neg:#c23b3b;
+  --c1:#2457d6;--c2:#e0952b;--c3:#7a4cc2;
+  --disp:"Bricolage Grotesque","Manrope",system-ui,sans-serif;
+  --body:"Manrope",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --wrap:1120px;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0b1426;--card:#122039;--ink:#e8eefb;--mut:#9aa9c7;--line:#223458;
+  --nav:#08101f;--navink:#b9c7e4;--acc:#6c93ff;--onacc:#0b1426;--accbg:#1a2e5a;
+  --pos:#4cc79a;--posbg:#123a2e;--neg:#ff8686;--c1:#6c93ff;--c2:#f0b45a;--c3:#b497e6;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0b1426;--card:#122039;--ink:#e8eefb;--mut:#9aa9c7;--line:#223458;
+  --nav:#08101f;--navink:#b9c7e4;--acc:#6c93ff;--onacc:#0b1426;--accbg:#1a2e5a;
+  --pos:#4cc79a;--posbg:#123a2e;--neg:#ff8686;--c1:#6c93ff;--c2:#f0b45a;--c3:#b497e6;color-scheme:dark}
+
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--body);-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--disp);line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+p{margin:0}
+a{color:inherit}
+.w{max-width:var(--wrap);margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px;border-radius:6px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;font:700 16px/1 var(--body);padding:15px 22px;border-radius:12px;border:1.5px solid transparent;text-decoration:none;cursor:pointer;transition:background .15s,border-color .15s,transform .05s}
+.btn:active{transform:translateY(1px)}
+.btn.p{background:var(--acc);color:var(--onacc)}
+.btn.p:hover{filter:brightness(1.08)}
+.btn.g{border-color:var(--line);background:var(--card);color:var(--ink)}
+.btn.g:hover{border-color:var(--acc)}
+.mark{display:inline-grid;place-items:center;width:34px;height:34px;border-radius:50%;background:var(--acc);color:var(--onacc);flex:none}
+.mark svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.logo{display:inline-flex;align-items:center;gap:10px;font:800 22px/1 var(--disp);letter-spacing:-.02em;text-decoration:none}
+
+/* topo */
+header.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid transparent;padding-top:env(safe-area-inset-top,0px)}
+header.top.sc{border-color:var(--line)}
+.bar{display:flex;align-items:center;gap:28px;height:68px}
+.bar nav{display:flex;gap:26px;margin-left:12px}
+.bar nav a{text-decoration:none;color:var(--mut);font-weight:600;font-size:15px}
+.bar nav a:hover{color:var(--ink)}
+.bar .sp{flex:1}
+.bar .in{font-weight:700;font-size:15px;text-decoration:none;padding:10px 6px}
+.bar .btn{padding:11px 18px;font-size:15px}
+
+/* herói */
+.hero{padding:64px 0 88px}
+.hero .w{display:grid;grid-template-columns:1.02fr .98fr;gap:56px;align-items:center}
+.hero h1{font-size:clamp(40px,6vw,68px);font-weight:800}
+.hero .lead{margin-top:22px;font-size:19px;color:var(--mut);max-width:30em}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:32px}
+.hero .fine{margin-top:16px;font-size:14px;color:var(--mut)}
+
+.mes{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:28px;box-shadow:0 1px 2px rgba(15,36,71,.05),0 24px 60px -24px rgba(15,36,71,.28)}
+.mes .tt{display:flex;justify-content:space-between;align-items:baseline;gap:12px;color:var(--mut);font-weight:600;font-size:14px}
+.mes .tt b{color:var(--ink)}
+.mes .big{font:800 clamp(38px,5vw,54px)/1 var(--disp);letter-spacing:-.03em;margin-top:14px;color:var(--pos);font-variant-numeric:tabular-nums}
+.mes .sub{color:var(--mut);margin-top:6px;font-size:15px}
+.seg{display:flex;gap:4px;height:46px;margin-top:24px}
+.seg i{display:block;border-radius:8px;flex:0 0 0;transition:flex-basis 1.1s cubic-bezier(.2,.7,.2,1)}
+.seg.on i{flex-basis:var(--w)}
+.seg .a{background:var(--c1)}.seg .b{background:var(--c2)}.seg .c{background:var(--c3)}
+.seg .f{background:var(--pos);position:relative}
+.seg .f::after{content:"fôlego";position:absolute;inset:0;display:grid;place-items:center;color:#fff;font:700 13px var(--body);letter-spacing:.01em}
+.leg{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:0}
+.leg li{display:flex;align-items:center;gap:10px;padding:11px 0;border-top:1px solid var(--line);font-size:15px}
+.leg li:first-child{border-top:0}
+.leg .d{width:10px;height:10px;border-radius:3px;flex:none}
+.leg .v{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums}
+.mes .alerta{margin-top:18px;background:var(--accbg);color:var(--ink);border-radius:12px;padding:12px 14px;font-size:14px;display:flex;gap:10px;align-items:center}
+.mes .alerta b{font-weight:800}
+.mes .ex{margin-top:14px;font-size:12.5px;color:var(--mut)}
+
+/* seções */
+section{padding:88px 0}
+.sec-h{max-width:34em}
+.sec-h h2{font-size:clamp(30px,4.2vw,46px);font-weight:800}
+.sec-h p{margin-top:16px;color:var(--mut);font-size:18px}
+.rows{margin-top:48px;display:grid;grid-template-columns:repeat(2,1fr);gap:0 56px}
+.row{padding:26px 0 30px;border-top:1.5px solid var(--ink)}
+.row h3{font-size:22px;font-weight:700}
+.row p{margin-top:10px;color:var(--mut);font-size:16px;max-width:30em}
+
+.fam{background:var(--nav);color:#fff;padding:96px 0}
+.fam .w{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}
+.fam h2{font-size:clamp(30px,4.2vw,46px);font-weight:800}
+.fam .lead{margin-top:16px;color:var(--navink);font-size:18px;max-width:28em}
+.fam ul{margin:28px 0 0;padding:0;list-style:none;display:grid;gap:14px}
+.fam li{display:flex;gap:12px;color:#dbe5fb;font-size:16px}
+.fam li::before{content:"";flex:none;width:8px;height:8px;border-radius:50%;background:#6c93ff;margin-top:10px}
+.lista{background:#fff;color:#0f1c33;border-radius:20px;padding:12px 24px;box-shadow:0 30px 70px -30px rgba(0,0,0,.6)}
+.lista .h{display:flex;justify-content:space-between;color:#64718a;font-weight:600;font-size:13px;padding:12px 0 8px}
+.lista .it{display:flex;align-items:center;gap:12px;padding:15px 0;border-top:1px solid #e1e6ef;font-weight:600}
+.lista .it .v{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:700}
+.pill{font:700 12px var(--body);padding:5px 10px;border-radius:999px;white-space:nowrap}
+.lista .it .v{white-space:nowrap}
+@media (max-width:520px){.lista{padding:8px 16px}.lista .it{gap:8px;font-size:15px}.pill{padding:4px 8px;font-size:11.5px}}
+.pill.s{background:#e1f4ec;color:#0d6b46}
+.pill.n{background:#eef1f7;color:#4a5873}
+.lista .note{font-size:13px;color:#64718a;padding:12px 0 8px;border-top:1px solid #e1e6ef}
+
+.apps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px;margin-top:44px}
+.apps div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px}
+.apps h3{font-size:19px;font-weight:700}
+.apps p{margin-top:8px;color:var(--mut);font-size:15.5px}
+
+.seg2{background:var(--card);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.seg2 .cols{display:grid;grid-template-columns:1fr 1fr;gap:56px;align-items:start}
+.facts{list-style:none;margin:0;padding:0}
+.facts li{padding:18px 0;border-top:1px solid var(--line);color:var(--mut);font-size:16.5px}
+.facts li:first-child{border-top:0;padding-top:0}
+.facts b{color:var(--ink);font-weight:700}
+
+.faq{max-width:760px}
+.faq details{border-top:1px solid var(--line);padding:4px 0}
+.faq details:last-child{border-bottom:1px solid var(--line)}
+.faq summary{cursor:pointer;list-style:none;font:700 19px/1.35 var(--disp);padding:18px 36px 18px 0;position:relative}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";position:absolute;right:4px;top:50%;transform:translateY(-50%);font:400 26px/1 var(--body);color:var(--mut)}
+.faq details[open] summary::after{content:"–"}
+.faq p{color:var(--mut);padding:0 0 20px;max-width:40em}
+
+.fim{background:var(--nav);color:#fff;text-align:left;padding:84px 0}
+.fim .w{display:flex;justify-content:space-between;align-items:center;gap:32px;flex-wrap:wrap}
+.fim h2{font-size:clamp(30px,4.2vw,46px);font-weight:800;max-width:15em}
+.fim .btn.p{background:#fff;color:#0f2447}
+footer{background:var(--nav);color:var(--navink);padding:32px 0 calc(32px + env(safe-area-inset-bottom,0px));border-top:1px solid rgba(255,255,255,.1);font-size:14px}
+footer .w{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;align-items:center}
+footer a{color:#dbe5fb}
+
+@media (max-width:900px){
+  .bar nav{display:none}
+  .hero{padding:40px 0 64px}
+  .hero .w,.fam .w,.seg2 .cols{grid-template-columns:1fr;gap:40px}
+  .rows{grid-template-columns:1fr}
+  .apps{grid-template-columns:1fr}
+  section{padding:64px 0}.fam{padding:72px 0}
+}
+@media (max-width:520px){
+  body{font-size:16px}
+  .bar .in{display:none}
+  .mes{padding:20px}
+  .cta .btn{flex:1 1 100%}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.seg i{transition:none}}
+</style>
+</head>
+<body>
+<header class="top" id="top">
+  <div class="w bar">
+    <a class="logo" href="#" aria-label="Fôlego, início"><span class="mark"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9h11a3 3 0 1 0-3-3M3 15h15a3 3 0 1 1-3 3M3 12h7"/></svg></span>fôlego</a>
+    <nav aria-label="Seções">
+      <a href="#recursos">Recursos</a>
+      <a href="#familia">Família</a>
+      <a href="#instalar">Instalar</a>
+      <a href="#perguntas">Perguntas</a>
+    </nav>
+    <span class="sp"></span>
+    <a class="in" href="app.html">Entrar</a>
+    <a class="btn p" href="app.html#criar">Criar conta</a>
+  </div>
+</header>
+
+<main>
+<div class="hero">
+  <div class="w">
+    <div>
+      <h1>Saiba quanto sobra no fim do mês.</h1>
+      <p class="lead">Registre o que entra e o que sai, acompanhe cartões e dívidas e junte dinheiro para o que importa. Sozinho ou em família, sem planilha.</p>
+      <div class="cta">
+        <a class="btn p" href="app.html#criar">Criar minha conta</a>
+        <a class="btn g" href="#recursos">Ver o que ele faz</a>
+      </div>
+      <p class="fine">Funciona no navegador e instala como app no celular e no computador.</p>
+    </div>
+    <div class="mes" role="img" aria-label="Exemplo de resumo do mês: renda de 6.100 reais, contas de 4.860 reais, sobram 1.240 reais">
+      <div class="tt"><b>Dezembro</b><span>Exemplo ilustrativo</span></div>
+      <div class="big">R$ 1.240,00</div>
+      <div class="sub">sobram depois de pagar tudo</div>
+      <div class="seg" id="seg">
+        <i class="a" style="--w:35.2%"></i><i class="b" style="--w:22.5%"></i><i class="c" style="--w:22%"></i><i class="f" style="--w:20.3%"></i>
+      </div>
+      <ul class="leg">
+        <li><span class="d" style="background:var(--c1)"></span>Gastos fixos<span class="v">R$ 2.150,00</span></li>
+        <li><span class="d" style="background:var(--c2)"></span>Gastos variáveis<span class="v">R$ 1.370,00</span></li>
+        <li><span class="d" style="background:var(--c3)"></span>Cartão de crédito<span class="v">R$ 1.340,00</span></li>
+        <li><span class="d" style="background:var(--pos)"></span>Sobra no mês<span class="v">R$ 1.240,00</span></li>
+      </ul>
+      <div class="alerta"><span><b>Vence em 3 dias:</b> Internet, R$ 120,00</span></div>
+    </div>
+  </div>
+</div>
+
+<section id="recursos">
+  <div class="w">
+    <div class="sec-h">
+      <h2>Tudo o que entra e sai, no mesmo lugar.</h2>
+      <p>Menos conta de cabeça, mais clareza sobre o que dá para gastar, o que dá para guardar e o que precisa de atenção.</p>
+    </div>
+    <div class="rows">
+      <div class="row"><h3>Gastos fixos, variáveis e renda</h3><p>Lance uma vez e repita todo mês, ou registre só no mês em que acontece. Marque como pago e acompanhe os vencimentos.</p></div>
+      <div class="row"><h3>Cartões e parcelas</h3><p>Informe o dia de fechamento e cada compra cai na fatura certa. Veja o limite usado e quanto falta pagar de cada parcelamento.</p></div>
+      <div class="row"><h3>Dívidas com estratégia</h3><p>Dívidas no cartão e com terceiros, com juros. Simule quitar antes e compare as estratégias para sair mais rápido.</p></div>
+      <div class="row"><h3>Metas e orçamento</h3><p>Viagem, festa, casamento ou reserva de emergência, com o valor mensal para chegar lá. Defina também um limite por categoria.</p></div>
+      <div class="row"><h3>Gráficos e relatórios</h3><p>Para onde vai o dinheiro, mês a mês. Baixe em Excel, PDF ou CSV e leve para o contador ou para a conversa em casa.</p></div>
+      <div class="row"><h3>Importar extrato</h3><p>Traga o extrato do banco em CSV ou OFX e transforme em lançamentos, sem digitar um por um.</p></div>
+    </div>
+  </div>
+</section>
+
+<div class="fam" id="familia">
+  <div class="w">
+    <div>
+      <h2>Em família, cada pessoa decide o que mostrar.</h2>
+      <p class="lead">Convide quem mora com você com um código. Ninguém vê nada de ninguém até a pessoa escolher compartilhar.</p>
+      <ul>
+        <li>Compartilhe só o que quiser: um lançamento, um tipo de gasto ou tudo.</li>
+        <li>Veja entradas, saídas e saldos de quem compartilhou, com filtros por pessoa e por mês.</li>
+        <li>Só quem criou o lançamento pode editar ou apagar. Os outros apenas leem.</li>
+        <li>O código de convite expira e pode ser cancelado quando você quiser.</li>
+      </ul>
+    </div>
+    <div class="lista" role="img" aria-label="Exemplo de lançamentos, cada um marcado como compartilhado ou privado">
+      <div class="h"><span>Seus lançamentos</span><span>Exemplo</span></div>
+      <div class="it">Mercado<span class="pill s">Compartilhado</span><span class="v">R$ 780,00</span></div>
+      <div class="it">Condomínio<span class="pill s">Compartilhado</span><span class="v">R$ 420,00</span></div>
+      <div class="it">Presente surpresa<span class="pill n">Só você</span><span class="v">R$ 160,00</span></div>
+      <div class="it">Terapia<span class="pill n">Só você</span><span class="v">R$ 280,00</span></div>
+      <div class="note">Você muda isso a qualquer momento, lançamento por lançamento.</div>
+    </div>
+  </div>
+</div>
+
+<section id="instalar">
+  <div class="w">
+    <div class="sec-h">
+      <h2>Use como app, sem loja de aplicativos.</h2>
+      <p>O Fôlego instala direto do navegador, com ícone na tela inicial e abertura em tela cheia.</p>
+    </div>
+    <div class="apps">
+      <div><h3>iPhone e iPad</h3><p>Abra no Safari, toque em Compartilhar e escolha Adicionar à Tela de Início.</p></div>
+      <div><h3>Android</h3><p>Abra no Chrome, toque no menu e escolha Instalar app.</p></div>
+      <div><h3>Computador</h3><p>No Chrome ou no Edge, clique no ícone de instalar na barra de endereço.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="seg2" id="seguranca">
+  <div class="w cols">
+    <div class="sec-h">
+      <h2>Seus dados são seus.</h2>
+      <p>Dinheiro é um assunto pessoal, e o Fôlego foi construído com isso em mente.</p>
+    </div>
+    <ul class="facts">
+      <li><b>Salvo na nuvem, ligado ao seu login.</b> Você entra de qualquer aparelho e continua de onde parou.</li>
+      <li><b>Regras de acesso por pessoa no banco de dados.</b> Cada conta só alcança os próprios dados e o que a família escolheu compartilhar.</li>
+      <li><b>Senha com regras de segurança</b> e opção de sair de todos os aparelhos de uma vez.</li>
+      <li><b>Você leva tudo e pode ir embora.</b> Exporte todos os seus dados e exclua a conta quando quiser, no Perfil.</li>
+    </ul>
+  </div>
+</section>
+
+<section id="perguntas">
+  <div class="w">
+    <div class="sec-h"><h2>Perguntas frequentes</h2></div>
+    <div class="faq" style="margin-top:36px">
+      <details><summary>Meus dados ficam salvos se eu trocar de celular?</summary><p>Sim. Os dados ficam na nuvem, ligados ao seu login. Basta entrar com o mesmo e-mail e senha em outro aparelho.</p></details>
+      <details><summary>O que a minha família consegue ver?</summary><p>Só o que você marcar como compartilhado. Ao entrar numa família, nada é compartilhado automaticamente. Você escolhe por lançamento, por tipo ou tudo de uma vez.</p></details>
+      <details><summary>Outras pessoas podem alterar os meus lançamentos?</summary><p>Não. Quem compartilha continua sendo a única pessoa que edita ou apaga o que criou. Os familiares apenas visualizam.</p></details>
+      <details><summary>Funciona sem internet?</summary><p>O app abre, mas para registrar e salvar lançamentos é preciso estar conectado. Quando a conexão cai, o Fôlego avisa na tela.</p></details>
+      <details><summary>Posso levar meus dados comigo?</summary><p>Pode. No Perfil você exporta tudo, e nos relatórios baixa o mês em Excel, PDF ou CSV. Também pode excluir a conta quando quiser.</p></details>
+      <details><summary>Esqueci minha senha. E agora?</summary><p>Na tela de entrada, toque em Esqueci minha senha. Enviamos um link por e-mail para você criar uma nova.</p></details>
+    </div>
+  </div>
+</section>
+
+<div class="fim">
+  <div class="w">
+    <h2>Comece hoje a ver quanto sobra.</h2>
+    <a class="btn p" href="app.html#criar">Criar minha conta</a>
+  </div>
+</div>
+</main>
+
+<footer>
+  <div class="w">
+    <span class="logo" style="font-size:18px;color:#fff"><span class="mark" style="width:28px;height:28px"><svg viewBox="0 0 24 24" aria-hidden="true" style="width:15px;height:15px"><path d="M3 9h11a3 3 0 1 0-3-3M3 15h15a3 3 0 1 1-3 3M3 12h7"/></svg></span>fôlego</span>
+    <span><a href="privacidade.html">Privacidade</a> &nbsp;·&nbsp; <a href="app.html">Entrar</a></span>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var h=document.getElementById('top');
+  function s(){h.classList.toggle('sc',window.scrollY>8)}
+  addEventListener('scroll',s,{passive:true});s();
+  var seg=document.getElementById('seg');
+  requestAnimationFrame(function(){requestAnimationFrame(function(){seg.classList.add('on')})});
+})();
+</script>
+</body>
+</html>
